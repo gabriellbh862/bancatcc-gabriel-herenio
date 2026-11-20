@@ -1,0 +1,48 @@
+body {
+  background-color: #f4f6f9;
+}
+
+.area-principal {
+  min-width: 0;
+}
+
+.menu-lateral {
+  background-color: #0f2447;
+  width: 100%;
+}
+
+@media (min-width: 768px) {
+  .menu-lateral {
+    width: 230px;
+    flex-shrink: 0;
+  }
+}
+
+.menu-lateral .nav-link {
+  color: #cfd8e3;
+  border-radius: 6px;
+}
+
+.menu-lateral .nav-link:hover {
+  color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+.menu-lateral .nav-link.active {
+  color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.16);
+}
+
+.login-lateral {
+  background-color: #133a7c;
+}
+
+.login-caixa {
+  max-width: 400px;
+  width: 100%;
+}
+
+.card-sistema {
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+}
