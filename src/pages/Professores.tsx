@@ -9,7 +9,7 @@ import Table from '../components/Table';
 import { membroBancaService } from '../services/membroBancaService';
 import { professorService } from '../services/professorService';
 import { tccService } from '../services/tccService';
-import { usuarioService } from '../services/usuarioService';
+import { criarUsuarioComVinculo, usuarioService } from '../services/usuarioService';
 import type { Professor, Titulacao } from '../models/Professor';
 import type { Usuario } from '../models/Usuario';
 
@@ -23,6 +23,8 @@ export default function Professores() {
   const [professorEmEdicao, setProfessorEmEdicao] = useState<Professor | null>(null);
   const [nome, setNome] = useState('');
   const [email, setEmail] = useState('');
+  const [senha, setSenha] = useState('');
+  const [salvando, setSalvando] = useState(false);
   const [siape, setSiape] = useState('');
   const [titulacao, setTitulacao] = useState('');
   const [areaAtuacao, setAreaAtuacao] = useState('');
@@ -30,6 +32,7 @@ export default function Professores() {
   const [instituicaoOrigem, setInstituicaoOrigem] = useState('');
   const [erroNome, setErroNome] = useState('');
   const [erroEmail, setErroEmail] = useState('');
+  const [erroSenha, setErroSenha] = useState('');
   const [erroSiape, setErroSiape] = useState('');
   const [erroTitulacao, setErroTitulacao] = useState('');
   const [erroArea, setErroArea] = useState('');
@@ -56,6 +59,7 @@ export default function Professores() {
     setProfessorEmEdicao(null);
     setNome('');
     setEmail('');
+    setSenha('');
     setSiape('');
     setTitulacao('');
     setAreaAtuacao('');
@@ -63,6 +67,7 @@ export default function Professores() {
     setInstituicaoOrigem('');
     setErroNome('');
     setErroEmail('');
+    setErroSenha('');
     setErroSiape('');
     setErroTitulacao('');
     setErroArea('');
@@ -90,10 +95,12 @@ export default function Professores() {
 
   async function salvar(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (salvando) return;
     setSucesso('');
     setErro('');
     setErroNome('');
     setErroEmail('');
+    setErroSenha('');
     setErroSiape('');
     setErroTitulacao('');
     setErroArea('');
@@ -105,19 +112,24 @@ export default function Professores() {
       setErroNome('Informe o nome.');
       valido = false;
     }
-    if (email.trim() === '') {
-      setErroEmail('Informe o e-mail.');
+    const emailCadastro = email.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailCadastro)) {
+      setErroEmail('Informe um e-mail válido.');
       valido = false;
     } else {
       // verifica se o e-mail já está cadastrado
       for (const usuario of usuarios) {
-        if (usuario.email === email) {
+        if (usuario.email.toLowerCase() === emailCadastro.toLowerCase()) {
           if (professorEmEdicao === null || usuario.id !== professorEmEdicao.usuarioId) {
             setErroEmail('Este e-mail já está cadastrado.');
             valido = false;
           }
         }
       }
+    }
+    if ((professorEmEdicao === null || senha !== '') && senha.trim() === '') {
+      setErroSenha('Informe a senha de acesso.');
+      valido = false;
     }
     if (siape.trim() === '') {
       setErroSiape('Informe o SIAPE.');
@@ -155,25 +167,24 @@ export default function Professores() {
       instituicao = instituicaoOrigem;
     }
 
+    setSalvando(true);
     try {
       if (professorEmEdicao === null) {
-        // cria o usuário e depois o professor
-        const usuarioNovo = await usuarioService.criar({
+        const { usuario: usuarioNovo, vinculo: professorNovo } = await criarUsuarioComVinculo({
           nome: nome,
-          email: email,
-          senha: '123',
+          email: emailCadastro,
+          senha,
           perfil: 'PROFESSOR',
           ativo: true,
           criadoEm: new Date().toISOString(),
-        });
-        const professorNovo = await professorService.criar({
-          usuarioId: usuarioNovo.id,
+        }, (usuarioId) => professorService.criar({
+          usuarioId,
           siape: siape,
           titulacao: titulacao as Titulacao,
           areaAtuacao: areaAtuacao,
           externo: externo,
           instituicaoOrigem: instituicao,
-        });
+        }));
         setUsuarios([...usuarios, usuarioNovo]);
         setProfessores([...professores, professorNovo]);
         setSucesso('Professor cadastrado com sucesso.');
@@ -181,7 +192,8 @@ export default function Professores() {
         // atualiza o usuário e o professor
         const usuarioAtualizado = await usuarioService.atualizar(professorEmEdicao.usuarioId, {
           nome: nome,
-          email: email,
+          email: emailCadastro,
+          ...(senha ? { senha } : {}),
         });
         const professorAtualizado = await professorService.atualizar(professorEmEdicao.id, {
           siape: siape,
@@ -207,8 +219,10 @@ export default function Professores() {
         setSucesso('Professor atualizado com sucesso.');
       }
       limparFormulario();
-    } catch {
-      setErro('Erro ao salvar o professor.');
+    } catch (erroAoSalvar) {
+      setErro(erroAoSalvar instanceof Error ? erroAoSalvar.message : 'Erro ao salvar o professor.');
+    } finally {
+      setSalvando(false);
     }
   }
 
@@ -267,6 +281,14 @@ export default function Professores() {
                 error={erroEmail}
               />
               <Input
+                label={professorEmEdicao === null ? 'Senha de acesso' : 'Nova senha (opcional)'}
+                type="password"
+                name="senha"
+                value={senha}
+                onChange={(e) => setSenha(e.target.value)}
+                error={erroSenha}
+              />
+              <Input
                 label="SIAPE"
                 name="siape"
                 value={siape}
@@ -314,7 +336,7 @@ export default function Professores() {
                 />
               )}
               <div className="d-flex gap-2">
-                <Button type="submit">Salvar</Button>
+                <Button type="submit" disabled={salvando}>Salvar</Button>
                 <Button variant="secondary" onClick={limparFormulario}>
                   Cancelar
                 </Button>

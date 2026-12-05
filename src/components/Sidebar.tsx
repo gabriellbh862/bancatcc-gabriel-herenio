@@ -27,6 +27,7 @@ const menus: Record<PerfilUsuario, ItemMenu[]> = {
     { texto: 'Salas', caminho: '/coordenador/salas' },
     { texto: 'Períodos letivos', caminho: '/coordenador/periodos' },
     { texto: 'Professores', caminho: '/coordenador/professores' },
+    { texto: 'Alunos', caminho: '/coordenador/alunos' },
   ],
 };
 

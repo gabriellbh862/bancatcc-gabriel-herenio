@@ -17,3 +17,26 @@ export const usuarioService = {
     request<Usuario>(`/usuarios/${id}`, { method: 'PATCH', body: JSON.stringify(dados) }),
   excluir: (id: number) => request<void>(`/usuarios/${id}`, { method: 'DELETE' }),
 };
+
+export async function criarUsuarioComVinculo<T>(
+  dados: Omit<Usuario, 'id'>,
+  criarVinculo: (usuarioId: number) => Promise<T>,
+): Promise<{ usuario: Usuario; vinculo: T }> {
+  const usuarios = await usuarioService.listar();
+  if (usuarios.some((item) => item.email.toLowerCase() === dados.email.toLowerCase())) {
+    throw new Error('Este e-mail já está cadastrado.');
+  }
+
+  const usuario = await usuarioService.criar(dados);
+  try {
+    const vinculo = await criarVinculo(usuario.id);
+    return { usuario, vinculo };
+  } catch {
+    try {
+      await usuarioService.excluir(usuario.id);
+    } catch {
+      throw new Error('O vínculo falhou e não foi possível desfazer a criação do usuário. Confira o cadastro antes de tentar novamente.');
+    }
+    throw new Error('Não foi possível criar o vínculo. A conta foi removida para permitir uma nova tentativa.');
+  }
+}

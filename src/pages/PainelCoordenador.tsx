@@ -43,6 +43,14 @@ export default function PainelCoordenador() {
             </Link>
           </Card>
         </div>
+        <div className="col-md-6">
+          <Card title="Alunos">
+            <p className="text-muted">Cadastre cursos e crie contas para os alunos.</p>
+            <Link className="btn btn-primary btn-sm" to="/coordenador/alunos">
+              Gerenciar alunos
+            </Link>
+          </Card>
+        </div>
       </div>
     </div>
   );

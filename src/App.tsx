@@ -12,6 +12,7 @@ import PainelCoordenador from './pages/PainelCoordenador';
 import Salas from './pages/Salas';
 import Periodos from './pages/Periodos';
 import Professores from './pages/Professores';
+import Alunos from './pages/Alunos';
 import AgendaBancas from './pages/AgendaBancas';
 import type { Usuario } from './models/Usuario';
 
@@ -107,6 +108,10 @@ function App() {
             <Route
               path="/coordenador/professores"
               element={usuario.perfil === 'COORDENADOR' ? <Professores /> : <Navigate to={inicio} />}
+            />
+            <Route
+              path="/coordenador/alunos"
+              element={usuario.perfil === 'COORDENADOR' ? <Alunos coordenadorId={usuario.id} /> : <Navigate to={inicio} />}
             />
             <Route path="*" element={<Navigate to={inicio} />} />
           </Routes>
