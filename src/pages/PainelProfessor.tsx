@@ -84,34 +84,36 @@ export default function PainelProfessor({ usuarioId }: PainelProfessorProps) {
     setErro('');
     setAtualizando(true);
 
+    let arquivoAprovado = arquivo.status === 'APROVADO_ORIENTADOR';
     try {
-      const arquivoAtualizado = await arquivoService.atualizar(arquivo.id, {
-        status: 'APROVADO_ORIENTADOR',
-      });
-      const novaListaArquivos = arquivos.map((item) => {
-        if (item.id === arquivoAtualizado.id) {
-          return arquivoAtualizado;
-        }
-        return item;
-      });
-      setArquivos(novaListaArquivos);
-
-      // se for pré-banca de TCC em andamento, libera o TCC para banca
-      const tccAtual = tccs.find((item) => item.id === arquivo.tccId);
-      if (arquivo.tipo === 'PRE_BANCA' && tccAtual && tccAtual.status === 'EM_ANDAMENTO') {
-        const tccAtualizado = await tccService.atualizar(tccAtual.id, { status: 'APTO_BANCA' });
-        const novaListaTccs = tccs.map((item) => {
-          if (item.id === tccAtualizado.id) {
-            return tccAtualizado;
+      if (!arquivoAprovado) {
+        let arquivoAtualizado: ArquivoTcc;
+        try {
+          arquivoAtualizado = await arquivoService.atualizar(arquivo.id, {
+            status: 'APROVADO_ORIENTADOR',
+          });
+        } catch {
+          const historico = await arquivoService.listarPorTcc(arquivo.tccId);
+          const salvo = historico.find((item) => item.id === arquivo.id);
+          if (salvo?.status !== 'APROVADO_ORIENTADOR') {
+            throw new Error('A aprovação do arquivo não foi confirmada.');
           }
-          return item;
-        });
-        setTccs(novaListaTccs);
+          arquivoAtualizado = salvo;
+        }
+        arquivoAprovado = true;
+        setArquivos((lista) => lista.map((item) => item.id === arquivo.id ? arquivoAtualizado : item));
+      }
+
+      if (arquivo.tipo === 'PRE_BANCA') {
+        const tccAtualizado = await tccService.liberarParaBanca(arquivo.tccId);
+        setTccs((lista) => lista.map((item) => item.id === tccAtualizado.id ? tccAtualizado : item));
       }
 
       setSucesso('Arquivo aprovado com sucesso.');
     } catch {
-      setErro('Erro ao aprovar o arquivo.');
+      setErro(arquivoAprovado
+        ? 'O arquivo foi aprovado, mas não foi possível confirmar a liberação do TCC. Tente “Concluir liberação”.'
+        : 'Não foi possível confirmar a aprovação do arquivo. Tente novamente.');
     } finally {
       setAtualizando(false);
     }
@@ -215,6 +217,20 @@ export default function PainelProfessor({ usuarioId }: PainelProfessorProps) {
           ]}
           data={arquivos}
           renderActions={(arquivo) => {
+            if (arquivo.tipo === 'PRE_BANCA' &&
+                arquivo.status === 'APROVADO_ORIENTADOR' &&
+                tccSelecionado?.status === 'EM_ANDAMENTO') {
+              return (
+                <Button
+                  variant="success"
+                  size="sm"
+                  disabled={carregando || atualizando}
+                  onClick={() => aprovar(arquivo)}
+                >
+                  Concluir liberação
+                </Button>
+              );
+            }
             if (arquivo.status !== 'PENDENTE') {
               return null;
             }

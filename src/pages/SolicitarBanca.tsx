@@ -7,8 +7,7 @@ import Input from '../components/Input';
 import Select from '../components/Select';
 import { alunoService } from '../services/alunoService';
 import { arquivoService } from '../services/arquivoService';
-import { bancaService } from '../services/bancaService';
-import { membroBancaService } from '../services/membroBancaService';
+import { bancaService, salvarSolicitacao } from '../services/bancaService';
 import { professorService } from '../services/professorService';
 import { salaService } from '../services/salaService';
 import { tccService } from '../services/tccService';
@@ -50,7 +49,6 @@ export default function SolicitarBanca({ usuarioId }: SolicitarBancaProps) {
   const [erroPresidente, setErroPresidente] = useState('');
   const [erroAvaliador1, setErroAvaliador1] = useState('');
   const [erroAvaliador2, setErroAvaliador2] = useState('');
-  const [erroSuplente, setErroSuplente] = useState('');
   const [erroDataHora, setErroDataHora] = useState('');
   const [erroDuracao, setErroDuracao] = useState('');
   const [erroModalidade, setErroModalidade] = useState('');
@@ -101,7 +99,6 @@ export default function SolicitarBanca({ usuarioId }: SolicitarBancaProps) {
     setErroPresidente('');
     setErroAvaliador1('');
     setErroAvaliador2('');
-    setErroSuplente('');
     setErroDataHora('');
     setErroDuracao('');
     setErroModalidade('');
@@ -151,10 +148,6 @@ export default function SolicitarBanca({ usuarioId }: SolicitarBancaProps) {
       setErroAvaliador2('Selecione o segundo avaliador.');
       valido = false;
     }
-    if (suplenteId === '') {
-      setErroSuplente('Selecione o suplente.');
-      valido = false;
-    }
     if (dataHoraInicio === '') {
       setErroDataHora('Informe a data e o horário.');
       valido = false;
@@ -183,21 +176,24 @@ export default function SolicitarBanca({ usuarioId }: SolicitarBancaProps) {
     }
 
     // verifica se há professores repetidos na banca
-    const escolhidos = [presidenteId, avaliador1Id, avaliador2Id, suplenteId];
-    if (new Set(escolhidos).size < 4) {
+    const escolhidos = [presidenteId, avaliador1Id, avaliador2Id];
+    if (suplenteId !== '') {
+      escolhidos.push(suplenteId);
+    }
+    if (new Set(escolhidos).size !== escolhidos.length) {
       setErro('Não é permitido repetir professores na composição da banca.');
       return;
     }
 
     setEnviando(true);
     try {
-      // impede nova solicitação se o TCC já tiver banca não cancelada
+      // permite retomar uma solicitação que já começou a ser gravada
       const bancasDoTcc = await bancaService.listarPorTcc(Number(tccId));
-      for (const banca of bancasDoTcc) {
-        if (banca.status !== 'CANCELADA') {
-          setErro('Este TCC já possui uma solicitação de banca ativa.');
-          return;
-        }
+      const bancasAtivas = bancasDoTcc.filter((banca) => banca.status !== 'CANCELADA');
+      const bancaExistente = bancasAtivas[0];
+      if (bancasAtivas.length > 1 || (bancaExistente && bancaExistente.status !== 'SOLICITADA')) {
+        setErro('Este TCC já possui uma solicitação de banca ativa.');
+        return;
       }
 
       // busca a versão pré-banca aprovada de maior número
@@ -222,7 +218,7 @@ export default function SolicitarBanca({ usuarioId }: SolicitarBancaProps) {
         const novoFim = novoInicio + duracao * 60000;
 
         for (const banca of bancasDaSala) {
-          if (banca.status === 'CANCELADA') {
+          if (banca.status === 'CANCELADA' || banca.id === bancaExistente?.id) {
             continue;
           }
           const inicioExistente = new Date(banca.dataHoraInicio).getTime();
@@ -251,42 +247,36 @@ export default function SolicitarBanca({ usuarioId }: SolicitarBancaProps) {
         dadosBanca.linkRemoto = linkRemoto.trim();
       }
 
-      const bancaCriada = await bancaService.criar(dadosBanca);
-
-      const membros: Omit<MembroBanca, 'id'>[] = [
+      const membros: Omit<MembroBanca, 'id' | 'bancaId'>[] = [
         {
-          bancaId: bancaCriada.id,
           professorId: Number(presidenteId),
           papel: 'PRESIDENTE',
           statusConvite: 'PENDENTE',
         },
         {
-          bancaId: bancaCriada.id,
           professorId: Number(avaliador1Id),
           papel: 'AVALIADOR',
           statusConvite: 'PENDENTE',
         },
         {
-          bancaId: bancaCriada.id,
           professorId: Number(avaliador2Id),
           papel: 'AVALIADOR',
           statusConvite: 'PENDENTE',
         },
-        {
-          bancaId: bancaCriada.id,
+      ];
+      if (suplenteId !== '') {
+        membros.push({
           professorId: Number(suplenteId),
           papel: 'SUPLENTE',
           statusConvite: 'PENDENTE',
-        },
-      ];
-      for (const membro of membros) {
-        await membroBancaService.criar(membro);
+        });
       }
+      await salvarSolicitacao(dadosBanca, membros, bancaExistente);
 
       setSucesso('Solicitação de banca enviada com sucesso.');
       limparFormulario();
-    } catch {
-      setErro('Erro ao solicitar a banca.');
+    } catch (falha) {
+      setErro(falha instanceof Error ? falha.message : 'Erro ao solicitar a banca.');
     } finally {
       setEnviando(false);
     }
@@ -351,12 +341,11 @@ export default function SolicitarBanca({ usuarioId }: SolicitarBancaProps) {
                 error={erroAvaliador2}
               />
               <Select
-                label="Suplente"
+                label="Suplente (opcional)"
                 name="suplenteId"
                 value={suplenteId}
                 onChange={(e) => setSuplenteId(e.target.value)}
                 options={opcoesProfessores}
-                error={erroSuplente}
               />
             </div>
 

@@ -17,8 +17,7 @@ const menus: Record<PerfilUsuario, ItemMenu[]> = {
     { texto: 'Solicitar banca', caminho: '/aluno/solicitar-banca' },
   ],
   PROFESSOR: [
-    { texto: 'Início', caminho: '/professor' },
-    { texto: 'Orientandos', caminho: '/professor/orientandos' },
+    { texto: 'Orientandos', caminho: '/professor' },
     { texto: 'Minhas bancas', caminho: '/professor/bancas' },
   ],
   COORDENADOR: [

@@ -14,4 +14,16 @@ export const tccService = {
     request<Tcc>('/tccs', { method: 'POST', body: JSON.stringify(dados) }),
   atualizar: (id: number, dados: Partial<Tcc>) =>
     request<Tcc>(`/tccs/${id}`, { method: 'PATCH', body: JSON.stringify(dados) }),
+  async liberarParaBanca(id: number): Promise<Tcc> {
+    const atual = await tccService.buscarPorId(id);
+    if (atual.status !== 'EM_ANDAMENTO') return atual;
+
+    try {
+      return await tccService.atualizar(id, { status: 'APTO_BANCA' });
+    } catch (erro) {
+      const salvo = await tccService.buscarPorId(id);
+      if (salvo.status === 'EM_ANDAMENTO') throw erro;
+      return salvo;
+    }
+  },
 };

@@ -1,22 +1,9 @@
 import { useState } from 'react';
-import { Navigate, Route, Routes } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import Sidebar from './components/Sidebar';
-import Login from './pages/Login';
-import PainelAluno from './pages/PainelAluno';
-import EnvioPdf from './pages/EnvioPdf';
-import SolicitarBanca from './pages/SolicitarBanca';
-import PainelProfessor from './pages/PainelProfessor';
-import AvaliacaoBanca from './pages/AvaliacaoBanca';
-import PainelCoordenador from './pages/PainelCoordenador';
-import Salas from './pages/Salas';
-import Periodos from './pages/Periodos';
-import Professores from './pages/Professores';
-import Alunos from './pages/Alunos';
-import AgendaBancas from './pages/AgendaBancas';
+import AppRouter from './routes/AppRouter';
+import type { UsuarioLogado } from './routes/AppRouter';
 import type { Usuario } from './models/Usuario';
-
-type UsuarioLogado = Pick<Usuario, 'id' | 'nome' | 'email' | 'perfil'>;
 
 function App() {
   // recupera o usuário salvo no navegador
@@ -46,20 +33,7 @@ function App() {
   }
 
   if (usuario === null) {
-    return (
-      <Routes>
-        <Route path="/login" element={<Login onLogin={entrar} />} />
-        <Route path="*" element={<Navigate to="/login" />} />
-      </Routes>
-    );
-  }
-
-  // página inicial de cada perfil
-  let inicio = '/aluno';
-  if (usuario.perfil === 'PROFESSOR') {
-    inicio = '/professor';
-  } else if (usuario.perfil === 'COORDENADOR') {
-    inicio = '/coordenador';
+    return <AppRouter usuario={null} onLogin={entrar} />;
   }
 
   return (
@@ -68,53 +42,7 @@ function App() {
       <div className="flex-grow-1 d-flex flex-column area-principal">
         <Navbar nome={usuario.nome} perfil={usuario.perfil} onSair={sair} />
         <main className="p-4 flex-grow-1">
-          <Routes>
-            <Route
-              path="/aluno"
-              element={usuario.perfil === 'ALUNO' ? <PainelAluno usuarioId={usuario.id} /> : <Navigate to={inicio} />}
-            />
-            <Route
-              path="/aluno/enviar-pdf"
-              element={usuario.perfil === 'ALUNO' ? <EnvioPdf usuarioId={usuario.id} /> : <Navigate to={inicio} />}
-            />
-            <Route
-              path="/aluno/solicitar-banca"
-              element={usuario.perfil === 'ALUNO' ? <SolicitarBanca usuarioId={usuario.id} /> : <Navigate to={inicio} />}
-            />
-            <Route
-              path="/professor"
-              element={usuario.perfil === 'PROFESSOR' ? <PainelProfessor usuarioId={usuario.id} /> : <Navigate to={inicio} />}
-            />
-            <Route
-              path="/professor/bancas"
-              element={usuario.perfil === 'PROFESSOR' ? <AvaliacaoBanca usuarioId={usuario.id} /> : <Navigate to={inicio} />}
-            />
-            <Route
-              path="/coordenador"
-              element={usuario.perfil === 'COORDENADOR' ? <PainelCoordenador /> : <Navigate to={inicio} />}
-            />
-            <Route
-              path="/coordenador/bancas"
-              element={usuario.perfil === 'COORDENADOR' ? <AgendaBancas /> : <Navigate to={inicio} />}
-            />
-            <Route
-              path="/coordenador/salas"
-              element={usuario.perfil === 'COORDENADOR' ? <Salas /> : <Navigate to={inicio} />}
-            />
-            <Route
-              path="/coordenador/periodos"
-              element={usuario.perfil === 'COORDENADOR' ? <Periodos /> : <Navigate to={inicio} />}
-            />
-            <Route
-              path="/coordenador/professores"
-              element={usuario.perfil === 'COORDENADOR' ? <Professores /> : <Navigate to={inicio} />}
-            />
-            <Route
-              path="/coordenador/alunos"
-              element={usuario.perfil === 'COORDENADOR' ? <Alunos coordenadorId={usuario.id} /> : <Navigate to={inicio} />}
-            />
-            <Route path="*" element={<Navigate to={inicio} />} />
-          </Routes>
+          <AppRouter usuario={usuario} onLogin={entrar} />
         </main>
       </div>
     </div>

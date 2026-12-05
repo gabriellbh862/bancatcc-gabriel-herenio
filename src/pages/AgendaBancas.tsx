@@ -8,6 +8,7 @@ import Input from '../components/Input';
 import Modal from '../components/Modal';
 import Table from '../components/Table';
 import { bancaService } from '../services/bancaService';
+import { membroBancaService } from '../services/membroBancaService';
 import { salaService } from '../services/salaService';
 import { tccService } from '../services/tccService';
 import type { Banca, StatusBanca } from '../models/Banca';
@@ -132,6 +133,15 @@ export default function AgendaBancas() {
     setAtualizando(true);
 
     try {
+      const membros = await membroBancaService.listarPorBanca(banca.id);
+      const titulares = membros.filter((membro) => membro.papel === 'PRESIDENTE' || membro.papel === 'AVALIADOR');
+      if (titulares.length !== 3 ||
+          titulares.filter((membro) => membro.papel === 'PRESIDENTE').length !== 1 ||
+          new Set(titulares.map((membro) => membro.professorId)).size !== 3) {
+        setErro('A banca precisa de um presidente e dois avaliadores distintos. Peça ao aluno para concluir a solicitação.');
+        return;
+      }
+
       // verifica conflito de horário na sala ignorando a própria banca e canceladas
       if (banca.salaId) {
         const bancasDaSala = await bancaService.listarPorSala(banca.salaId);

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
+import { Link } from 'react-router-dom';
 import Alert from '../components/Alert';
 import Button from '../components/Button';
 import Card from '../components/Card';
@@ -97,6 +98,9 @@ export default function Login({ onLogin }: LoginProps) {
                 </Button>
               </div>
             </form>
+            <div className="mt-3 text-center">
+              <Link to="/cadastro">Criar conta de aluno ou professor</Link>
+            </div>
           </Card>
         </div>
       </div>

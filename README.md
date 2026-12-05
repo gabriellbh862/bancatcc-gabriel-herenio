@@ -1,64 +1,56 @@
 # BancaTCC
 
-Sistema web em React e TypeScript para cadastro de TCCs, envio versionado de PDF, solicitação e agendamento de bancas e registro de avaliações.
+> Projeto acadêmico de gestão de bancas de Trabalho de Conclusão de Curso.
 
-## Integrantes
+**Autor** · Gabriel Borges Herênio (`gabriellbh862`)
 
-- Gabriel Borges Herênio (`gabriellbh862`)
+## Objetivo
+
+O BancaTCC simula o processo de defesa de um TCC, do cadastro do trabalho à divulgação do resultado.
+
+**Cadastro do TCC → Revisão pelo orientador → Agendamento → Avaliação → Resultado**
+
+## Perfis e funcionalidades
+
+| Perfil | O que pode fazer |
+| --- | --- |
+| **Aluno** | Criar conta, cadastrar o TCC, registrar versões do PDF, solicitar banca e consultar o resultado. |
+| **Professor** | Criar conta, aprovar ou rejeitar versões dos trabalhos que orienta e avaliar as bancas das quais participa. |
+| **Coordenador** | Cadastrar cursos, alunos, professores, salas e períodos letivos. Confirmar, reagendar ou cancelar bancas. |
+
+A banca é composta por um presidente e dois avaliadores. O suplente é opcional. O sistema verifica conflitos de horário na mesma sala e calcula a nota final com base na média dos membros titulares.
+
+## Tecnologias utilizadas
+
+- **Interface** · React, TypeScript e Bootstrap
+- **Navegação** · React Router
+- **API simulada** · JSON Server com dados no `db.json`
+- **Ambiente de desenvolvimento** · Vite
 
 ## Como executar
 
-1. Instale as dependências:
+1. Instale as dependências na pasta do projeto.
 
-```bash
-npm install
-```
+   ```bash
+   npm install
+   ```
 
-2. Em um terminal, inicie a API simulada (JSON Server na porta 3001):
+2. Inicie a API em um terminal.
 
-```bash
-npm run api
-```
+   ```bash
+   npm run api
+   ```
 
-3. Em outro terminal, inicie a aplicação React:
+3. Inicie a interface em outro terminal e abra o endereço exibido pelo Vite.
 
-```bash
-npm run dev
-```
+   ```bash
+   npm run dev
+   ```
 
-## Usuários de teste
+### Conta de demonstração
 
-Todos os usuários de teste utilizam a senha `123`:
+Entre como **coordenador** com o e-mail `helena@univ.edu.br` e a senha `123`.
 
-| Perfil | E-mail | Senha |
-|---|---|---|
-| Aluno | `ana@univ.edu.br` | `123` |
-| Aluno | `bruno@univ.edu.br` | `123` |
-| Professor | `carlos@univ.edu.br` | `123` |
-| Professor | `diana@univ.edu.br` | `123` |
-| Professor | `eduardo@univ.edu.br` | `123` |
-| Professor (externo) | `fernanda@outrauniv.edu.br` | `123` |
-| Coordenador | `helena@univ.edu.br` | `123` |
+Cadastre um curso em **Alunos → Cadastrar curso** antes de testar o autocadastro de aluno. Alunos e professores criam suas contas pelo link **Criar conta de aluno ou professor**, na tela de login.
 
-## Requisitos implementados
-
-- **RF01** — Login simulado com redirecionamento por perfil (`ALUNO`, `PROFESSOR`, `COORDENADOR`).
-- **RF02** — CRUD completo de salas (com verificação de vínculo em bancas antes da exclusão).
-- **RF03** — CRUD completo de períodos letivos (com validação de datas e vínculo em TCCs).
-- **RF04** — CRUD completo de professores (incluindo titulação, membro externo e usuário associado).
-- **RF05** — Cadastro e listagem de TCC pelo aluno.
-- **RF06** — Envio de metadados do PDF do TCC.
-- **RF07** — Validação do arquivo enviado (somente PDF de até 20 MB).
-- **RF08** — Histórico de versões enviadas com status de cada versão.
-- **RF09** — Aprovação e rejeição de PDF pelo orientador (liberando `PRE_BANCA` para `APTO_BANCA`).
-- **RF10** — Solicitação de banca pelo aluno (composição de 4 membros e escolha de modalidade).
-- **RF11** — Verificação de conflito de horários na mesma sala.
-- **RF12** — Agenda de bancas do coordenador (filtro por status, confirmação, reagendamento e cancelamento).
-- **RF13** — Registro de avaliação (nota de 0 a 10, parecer e exigência de correções).
-- **RF14** — Cálculo automático da média dos membros titulares e definição do resultado final.
-
-## Diferença em relação ao MER
-
-No MER, `BANCA.sala_id` é nulo quando a banca é remota. No JSON Server 0.17.4, qualquer `DELETE` falha com erro 500 se existir uma chave estrangeira `null` no banco (o erro acontece em `getRemovable`, que chama `getById` com valor nulo).
-
-Por isso, `salaId` é opcional no model `Banca` (`salaId?: number`) e as bancas remotas não possuem esse campo no `db.json`. Ao cadastrar ou atualizar uma banca remota, o campo deve ser omitido, nunca enviado como `null`.
+> O login é simulado. O sistema guarda os metadados do PDF, como nome, tamanho e versão. O conteúdo do arquivo fica fora do banco.
