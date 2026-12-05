@@ -1,148 +1,26 @@
 {
   "usuarios": [
-    { "id": 1, "nome": "Ana Aluna", "email": "ana@univ.edu.br", "senha": "123", "perfil": "ALUNO", "ativo": true, "criadoEm": "2026-09-01T10:00:00" },
-    { "id": 2, "nome": "Carlos Lima", "email": "carlos@univ.edu.br", "senha": "123", "perfil": "PROFESSOR", "ativo": true, "criadoEm": "2026-09-01T10:00:00" },
-    { "id": 3, "nome": "Helena Costa", "email": "helena@univ.edu.br", "senha": "123", "perfil": "COORDENADOR", "ativo": true, "criadoEm": "2026-09-01T10:00:00" },
-    { "id": 4, "nome": "Bruno Souza", "email": "bruno@univ.edu.br", "senha": "123", "perfil": "ALUNO", "ativo": true, "criadoEm": "2026-09-01T10:00:00" },
-    { "id": 5, "nome": "Diana Rocha", "email": "diana@univ.edu.br", "senha": "123", "perfil": "PROFESSOR", "ativo": true, "criadoEm": "2026-09-01T10:00:00" },
-    { "id": 6, "nome": "Eduardo Mendes", "email": "eduardo@univ.edu.br", "senha": "123", "perfil": "PROFESSOR", "ativo": true, "criadoEm": "2026-09-01T10:00:00" },
-    { "id": 7, "nome": "Fernanda Alves", "email": "fernanda@outrauniv.edu.br", "senha": "123", "perfil": "PROFESSOR", "ativo": true, "criadoEm": "2026-09-01T10:00:00" }
-  ],
-  "cursos": [
-    { "id": 1, "nome": "Análise e Desenvolvimento de Sistemas", "codigo": "ADS", "coordenadorId": 3 }
-  ],
-  "alunos": [
-    { "id": 1, "usuarioId": 1, "cursoId": 1, "matricula": "2022001" },
-    { "id": 2, "usuarioId": 4, "cursoId": 1, "matricula": "2022002" }
-  ],
-  "professores": [
-    { "id": 1, "usuarioId": 2, "siape": "1000001", "titulacao": "DOUTOR", "areaAtuacao": "Engenharia de Software", "externo": false },
-    { "id": 2, "usuarioId": 5, "siape": "1000002", "titulacao": "MESTRE", "areaAtuacao": "Banco de Dados", "externo": false },
-    { "id": 3, "usuarioId": 6, "siape": "1000003", "titulacao": "DOUTOR", "areaAtuacao": "Redes de Computadores", "externo": false },
-    { "id": 4, "usuarioId": 7, "siape": "2000001", "titulacao": "ESPECIALISTA", "areaAtuacao": "Segurança da Informação", "externo": true, "instituicaoOrigem": "Outra Universidade" }
-  ],
-  "periodos": [
-    {
-      "id": 1,
-      "descricao": "2026-2",
-      "inicioAgendamento": "2026-10-01",
-      "fimAgendamento": "2026-12-15",
-      "prazoEnvioPreBanca": "2026-11-20",
-      "prazoEnvioVersaoFinal": "2027-01-31"
-    }
-  ],
-  "tccs": [
-    {
-      "id": 1,
-      "alunoId": 1,
-      "orientadorId": 1,
-      "coorientadorId": 3,
-      "periodoId": 1,
-      "titulo": "Sistema web para controle de estoque de pequenas lojas",
-      "resumo": "Desenvolvimento de uma aplicação web para cadastro de produtos e controle de entrada e saída de estoque.",
-      "palavrasChave": "estoque, aplicação web, React",
-      "status": "AGENDADO",
-      "criadoEm": "2026-10-20T09:00:00"
-    },
-    {
-      "id": 2,
-      "alunoId": 2,
-      "orientadorId": 2,
-      "periodoId": 1,
-      "titulo": "Análise de desempenho de bancos de dados relacionais",
-      "resumo": "Comparação do tempo de resposta de consultas em dois bancos de dados relacionais com volumes diferentes de dados.",
-      "palavrasChave": "banco de dados, desempenho, SQL",
-      "status": "APROVADO_COM_RESSALVAS",
-      "criadoEm": "2026-10-22T14:30:00"
-    }
-  ],
-  "arquivos": [
-    {
-      "id": 1,
-      "tccId": 1,
-      "enviadoPorId": 1,
-      "tipo": "PRE_BANCA",
-      "versao": 1,
-      "nomeOriginal": "tcc-ana-v1.pdf",
-      "mimeType": "application/pdf",
-      "tamanhoBytes": 1048576,
-      "enviadoEm": "2026-11-05T09:30:00",
-      "status": "REJEITADO",
-      "observacao": "Falta a seção de referências."
-    },
-    {
-      "id": 2,
-      "tccId": 1,
-      "enviadoPorId": 1,
-      "tipo": "PRE_BANCA",
-      "versao": 2,
-      "nomeOriginal": "tcc-ana-v2.pdf",
-      "mimeType": "application/pdf",
-      "tamanhoBytes": 1153434,
-      "enviadoEm": "2026-11-12T16:00:00",
-      "status": "APROVADO_ORIENTADOR"
-    },
     {
       "id": 3,
-      "tccId": 2,
-      "enviadoPorId": 4,
-      "tipo": "PRE_BANCA",
-      "versao": 1,
-      "nomeOriginal": "tcc-bruno-v1.pdf",
-      "mimeType": "application/pdf",
-      "tamanhoBytes": 2097152,
-      "enviadoEm": "2026-11-08T11:15:00",
-      "status": "APROVADO_ORIENTADOR"
+      "nome": "Helena Costa",
+      "email": "helena@univ.edu.br",
+      "senha": "123",
+      "perfil": "COORDENADOR",
+      "ativo": true,
+      "criadoEm": "2026-09-01T10:00:00"
     }
   ],
-  "salas": [
-    { "id": 1, "nome": "Sala 101", "bloco": "A", "capacidade": 30, "possuiProjetor": true },
-    { "id": 2, "nome": "Sala 202", "bloco": "B", "capacidade": 20, "possuiProjetor": true },
-    { "id": 3, "nome": "Laboratório 3", "bloco": "C", "capacidade": 40, "possuiProjetor": false }
-  ],
+  "cursos": [],
+  "alunos": [],
+  "professores": [],
+  "periodos": [],
+  "tccs": [],
+  "arquivos": [],
+  "salas": [],
   "disponibilidades": [],
-  "bancas": [
-    {
-      "id": 1,
-      "tccId": 1,
-      "salaId": 1,
-      "arquivoAvaliadoId": 2,
-      "dataHoraInicio": "2026-12-10T14:00:00",
-      "duracaoMinutos": 60,
-      "modalidade": "PRESENCIAL",
-      "status": "CONFIRMADA",
-      "criadoEm": "2026-11-13T10:00:00"
-    },
-    {
-      "id": 2,
-      "tccId": 2,
-      "arquivoAvaliadoId": 3,
-      "dataHoraInicio": "2026-11-25T10:00:00",
-      "duracaoMinutos": 45,
-      "modalidade": "REMOTA",
-      "linkRemoto": "https://meet.exemplo.com/banca-bruno",
-      "status": "REALIZADA",
-      "notaFinal": 7.17,
-      "resultado": "APROVADO_COM_RESSALVAS",
-      "prazoCorrecoes": "2026-12-15",
-      "criadoEm": "2026-11-09T10:00:00"
-    }
-  ],
-  "membrosBanca": [
-    { "id": 1, "bancaId": 1, "professorId": 1, "papel": "PRESIDENTE", "statusConvite": "ACEITO", "respondidoEm": "2026-11-14T08:00:00" },
-    { "id": 2, "bancaId": 1, "professorId": 2, "papel": "AVALIADOR", "statusConvite": "ACEITO", "respondidoEm": "2026-11-14T10:30:00" },
-    { "id": 3, "bancaId": 1, "professorId": 4, "papel": "AVALIADOR", "statusConvite": "ACEITO", "respondidoEm": "2026-11-15T09:00:00" },
-    { "id": 4, "bancaId": 1, "professorId": 3, "papel": "SUPLENTE", "statusConvite": "PENDENTE" },
-    { "id": 5, "bancaId": 2, "professorId": 2, "papel": "PRESIDENTE", "statusConvite": "ACEITO", "respondidoEm": "2026-11-10T08:30:00" },
-    { "id": 6, "bancaId": 2, "professorId": 3, "papel": "AVALIADOR", "statusConvite": "ACEITO", "respondidoEm": "2026-11-10T14:00:00" },
-    { "id": 7, "bancaId": 2, "professorId": 1, "papel": "AVALIADOR", "statusConvite": "ACEITO", "respondidoEm": "2026-11-11T09:45:00" },
-    { "id": 8, "bancaId": 2, "professorId": 4, "papel": "SUPLENTE", "statusConvite": "ACEITO", "respondidoEm": "2026-11-11T16:20:00" }
-  ],
-  "avaliacoes": [
-    { "id": 1, "membroBancaId": 5, "nota": 8, "parecer": "Trabalho bem estruturado e apresentação clara.", "exigeCorrecoes": false, "registradaEm": "2026-11-25T11:00:00" },
-    { "id": 2, "membroBancaId": 6, "nota": 7, "parecer": "Bom trabalho, com resultados consistentes.", "exigeCorrecoes": false, "registradaEm": "2026-11-25T11:05:00" },
-    { "id": 3, "membroBancaId": 7, "nota": 6.5, "parecer": "A metodologia precisa ser detalhada no texto.", "exigeCorrecoes": true, "registradaEm": "2026-11-25T11:10:00" }
-  ],
+  "bancas": [],
+  "membrosBanca": [],
+  "avaliacoes": [],
   "atas": [],
   "notificacoes": []
 }
